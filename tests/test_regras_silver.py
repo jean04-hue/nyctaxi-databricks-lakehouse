@@ -1,19 +1,15 @@
 import pandas as pd
+from src.regras_negocio import limpar_dados_corridas
 
-def aplicar_regras_qualidade(df: pd.DataFrame) -> pd.DataFrame:
-    df_limpo = df[
-        (df["distancia_milhas"] > 0) & 
-        (df["valor_corrida_usd"] > 0)
-    ].copy()
-    return df_limpo
-
-def test_deve_remover_corridas_invalidas():
-    dados_teste = pd.DataFrame({
-        "distancia_milhas": [5.2, 0.0, 3.1],
-        "valor_corrida_usd": [18.50, 10.00, -5.00]
+def test_deve_limpar_corridas_invalidas_e_calcular_receita():
+    # Dados de teste: 1 corrida válida (10 km, $25) e 2 inválidas
+    dados_entrada = pd.DataFrame({
+        "distancia_km": [10.0, 0.0, 5.0],
+        "valor_corrida_usd": [25.00, 15.00, -10.00]
     })
     
-    resultado = aplicar_regras_qualidade(dados_teste)
+    resultado = limpar_dados_corridas(dados_entrada)
     
-    assert len(resultado) == 1
-    assert resultado.iloc[0]["valor_corrida_usd"] == 18.50
+    # Validações rigorosas do CI
+    assert len(resultado) == 1, "Deveria sobrar apenas 1 corrida válida"
+    assert resultado.iloc[0]["receita_por_km"] == 2.50, "Cálculo de receita por km incorreto"
